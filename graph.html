@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoStore Analytics Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e293b,#111827);
+    color:white;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+    font-size:36px;
+    margin-bottom:30px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.stat-card{
+    background:rgba(255,255,255,0.08);
+    border-radius:18px;
+    padding:20px;
+    text-align:center;
+    backdrop-filter:blur(10px);
+}
+
+.stat-card h3{
+    font-size:16px;
+    color:#cbd5e1;
+    margin-bottom:10px;
+}
+
+.stat-card p{
+    font-size:30px;
+    font-weight:700;
+}
+
+.chart-box{
+    background:rgba(255,255,255,0.08);
+    padding:22px;
+    border-radius:22px;
+    margin-bottom:28px;
+    backdrop-filter:blur(10px);
+}
+
+.chart-title{
+    font-size:22px;
+    margin-bottom:18px;
+}
+
+canvas{
+    max-width:100%;
+}
+
+@media(max-width:768px){
+    body{
+        padding:18px;
+    }
+
+    h1{
+        font-size:28px;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>📊 NeoStore Analytics Dashboard</h1>
+
+<div class="stats">
+    <div class="stat-card">
+        <h3>Total Clicks</h3>
+        <p id="totalClicks">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Purchases</h3>
+        <p id="totalBuys">0</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Top Product</h3>
+        <p id="topProduct">-</p>
+    </div>
+</div>
+
+<div class="chart-box">
+    <h2 class="chart-title">👀 Product Click Analytics</h2>
+    <canvas id="clickChart"></canvas>
+</div>
+
+<div class="chart-box">
+    <h2 class="chart-title">💰 Product Buy Analytics</h2>
+    <canvas id="buyChart"></canvas>
+</div>
+
+<script>
+const products = [
+{id:1,name:"Nike Shoes"},
+{id:2,name:"Luxury Watch"},
+{id:3,name:"Winter Jacket"},
+{id:4,name:"Headphones"},
+{id:5,name:"Travel Bag"},
+{id:6,name:"Sunglasses"},
+{id:7,name:"Smartphone"},
+{id:8,name:"Backpack"},
+{id:9,name:"Gaming Mouse"},
+{id:10,name:"Keyboard"},
+{id:11,name:"Casual Shoes"},
+{id:12,name:"T-Shirt"}
+];
+
+const clickCounts = JSON.parse(localStorage.getItem("clickCounts")) || {};
+const buyCounts = JSON.parse(localStorage.getItem("buyCounts")) || {};
+
+const labels = products.map(product => product.name);
+const clickData = products.map(product => clickCounts[product.id] || 0);
+const buyData = products.map(product => buyCounts[product.id] || 0);
+
+const totalClicks = clickData.reduce((sum,val)=>sum+val,0);
+const totalBuys = buyData.reduce((sum,val)=>sum+val,0);
+
+document.getElementById("totalClicks").textContent = totalClicks;
+document.getElementById("totalBuys").textContent = totalBuys;
+
+let topIndex = clickData.indexOf(Math.max(...clickData));
+document.getElementById("topProduct").textContent =
+clickData.some(v=>v>0) ? labels[topIndex] : "-";
+
+new Chart(document.getElementById("clickChart"),{
+type:"bar",
+data:{
+labels:labels,
+datasets:[{
+label:"Clicks",
+data:clickData,
+backgroundColor:"#06b6d4",
+borderRadius:8
+}]
+},
+options:{
+responsive:true,
+plugins:{
+legend:{labels:{color:"white"}}
+},
+scales:{
+x:{ticks:{color:"white"}},
+y:{ticks:{color:"white"},beginAtZero:true}
+}
+}
+});
+
+new Chart(document.getElementById("buyChart"),{
+type:"bar",
+data:{
+labels:labels,
+datasets:[{
+label:"Purchases",
+data:buyData,
+backgroundColor:"#10b981",
+borderRadius:8
+}]
+},
+options:{
+responsive:true,
+plugins:{
+legend:{labels:{color:"white"}}
+},
+scales:{
+x:{ticks:{color:"white"}},
+y:{ticks:{color:"white"},beginAtZero:true}
+}
+}
+});
+</script>
+
+</body>
+</html>
